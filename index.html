@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gửi Bạn Nhỏ Đang Dỗi ✨</title>
+    <!-- Google Fonts: Quicksand & Pacifico -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                        cursive: ['Pacifico', 'cursive'],
+                    },
+                    colors: {
+                        pink: {
+                            50: '#fff0f5',
+                            100: '#ffe3ec',
+                            200: '#ffc6d9',
+                            300: '#ff9ebb',
+                            400: '#ff6b98',
+                            500: '#ff3b77',
+                            600: '#e61e5c',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'wiggle': 'wiggle 0.5s ease-in-out infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 15px rgba(255, 107, 152, 0.5), 0 0 30px rgba(255, 107, 152, 0.2)' },
+                            '50%': { boxShadow: '0 0 25px rgba(255, 59, 119, 0.8), 0 0 45px rgba(255, 59, 119, 0.4)' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffe6ee 0%, #ffd1df 35%, #f8bbd0 70%, #f3e5f5 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+            color: #5c2b3b;
+        }
+
+        /* Background floating blobs */
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+            opacity: 0.6;
+            pointer-events: none;
+            animation: blobMove 15s infinite alternate ease-in-out;
+        }
+
+        @keyframes blobMove {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -40px) scale(1.15); }
+        }
+
+        /* Canvas Layer */
+        #fx-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Glassmorphism 3D Tilt Card */
+        .tilt-card-wrapper {
+            perspective: 1200px;
+            z-index: 10;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 
+                0 20px 50px rgba(230, 30, 92, 0.15),
+                inset 0 0 20px rgba(255, 255, 255, 0.8);
+            border-radius: 28px;
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 30px;
+            background: linear-gradient(45deg, #ff9ebb, #ffffff, #ff6b98, #ffd1df);
+            z-index: -1;
+            opacity: 0.7;
+            filter: blur(4px);
+        }
+
+        /* 3D Envelope Styles */
+        .envelope-container {
+            position: relative;
+            width: 280px;
+            height: 190px;
+            margin: 0 auto;
+            cursor: pointer;
+            perspective: 1000px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .envelope-container:hover {
+            transform: scale(1.05) translateY(-5px);
+        }
+
+        .envelope-body {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, #ff9ebb 0%, #ff7aa3 100%);
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(255, 59, 119, 0.3);
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        /* Pocket folds */
+        .envelope-body::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 140px 105px 140px;
+            border-color: transparent transparent #ffb3cb transparent;
+            z-index: 4;
+        }
+
+        .envelope-body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 95px 0 95px 140px;
+            border-color: transparent transparent transparent #ffa3c0;
+            z-index: 3;
+        }
+
+        .envelope-right-fold {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 95px 140px 95px 0;
+            border-color: transparent #ff94b6 transparent transparent;
+            z-index: 3;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 110px 140px 0 140px;
+            border-color: #ff6b98 transparent transparent transparent;
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+            z-index: 5;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        .envelope-container.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .letter-preview {
+            position: absolute;
+            top: 15px;
+            left: 18px;
+            right: 18px;
+            height: 150px;
+            background: #fff9fb;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed #ff9ebb;
+        }
+
+        .envelope-container.open .letter-preview {
+            transform: translateY(-95px);
+            z-index: 6;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 52px;
+            height: 52px;
+            background: radial-gradient(circle at 30% 30%, #ff4d85, #c9184a);
+            border-radius: 50%;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(201, 24, 74, 0.45), inset 0 2px 4px rgba(255,255,255,0.4);
+            transition: opacity 0.3s, transform 0.4s;
+            border: 2px solid #ff8fa3;
+        }
+
+        .envelope-container.open .wax-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* Mascot Pig Animations */
+        .pig-tear {
+            animation: tearDrop 1.4s infinite ease-in;
+        }
+        @keyframes tearDrop {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            30% { opacity: 1; transform: translateY(4px) scale(1); }
+            100% { transform: translateY(22px) scale(0.7); opacity: 0; }
+        }
+
+        .pig-sweat {
+            animation: sweatDrop 0.9s infinite ease-in;
+        }
+        @keyframes sweatDrop {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            40% { opacity: 1; }
+            100% { transform: translateY(15px) scale(1); opacity: 0; }
+        }
+
+        .pig-jump {
+            animation: happyJump 0.6s infinite alternate cubic-bezier(0.28, 0.84, 0.42, 1);
+        }
+        @keyframes happyJump {
+            0% { transform: translateY(0) scale(1.05, 0.95); }
+            100% { transform: translateY(-18px) scale(0.95, 1.05); }
+        }
+
+        .pig-heart-eye {
+            animation: heartBeat 0.8s infinite alternate;
+            transform-origin: center;
+        }
+        @keyframes heartBeat {
+            0% { transform: scale(0.9); }
+            100% { transform: scale(1.2); }
+        }
+
+        /* 3D Flip Voucher Cards */
+        .voucher-card {
+            perspective: 1000px;
+            height: 155px;
+            cursor: pointer;
+        }
+
+        .voucher-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .voucher-card.flipped .voucher-inner {
+            transform: rotateY(180deg);
+        }
+
+        .voucher-front, .voucher-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(255, 107, 152, 0.18);
+        }
+
+        .voucher-front {
+            background: linear-gradient(135deg, #ff7aa3 0%, #ff4d85 100%);
+            color: white;
+            border: 2px solid #ffc6d9;
+        }
+
+        .voucher-front:hover {
+            filter: brightness(1.05);
+        }
+
+        .voucher-back {
+            background: linear-gradient(135deg, #ffffff 0%, #fff0f5 100%);
+            color: #5c2b3b;
+            transform: rotateY(180deg);
+            border: 2.5px dashed #ff4d85;
+        }
+
+        .voucher-card.selected .voucher-back {
+            background: linear-gradient(135deg, #fff5f8 0%, #ffe0eb 100%);
+            border: 3px solid #ff3b77;
+            box-shadow: 0 0 25px rgba(255, 59, 119, 0.45);
+        }
+
+        /* Typewriter cursor */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 0.8s infinite;
+            color: #ff3b77;
+            font-weight: bold;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #ffe6ee;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff9ebb;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 relative">
+
+    <!-- Background Decorative Blobs -->
+    <div class="bg-blob w-72 h-72 bg-pink-300 top-5 left-5"></div>
+    <div class="bg-blob w-96 h-96 bg-purple-200 bottom-5 right-5" style="animation-delay: -5s;"></div>
+    <div class="bg-blob w-64 h-64 bg-rose-300 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style="animation-delay: -9s;"></div>
+
+    <!-- Interactive Particles, Petals & Fireworks Canvas -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Top Floating Controls -->
+    <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+        <button id="sound-toggle" title="Bật/Tắt âm thanh" class="w-11 h-11 rounded-full bg-white/80 backdrop-blur-md border border-pink-200 shadow-lg flex items-center justify-center text-pink-500 hover:scale-110 active:scale-95 transition">
+            <span id="sound-icon" class="text-xl">🔊</span>
+        </button>
+    </div>
+
+    <!-- Discreet Bottom-Left Customization Button -->
+    <div class="fixed bottom-3 left-3 z-50">
+        <button id="open-settings-btn" title="Tùy chỉnh tên & lời nhắn" class="px-3 py-1.5 rounded-full bg-white/60 hover:bg-white/90 backdrop-blur-md border border-pink-200/80 shadow-sm text-xs font-semibold text-pink-500/80 hover:text-pink-600 flex items-center gap-1.5 transition">
+            <span>⚙️</span>
+            <span class="hidden sm:inline">Tùy chỉnh</span>
+        </button>
+    </div>
+
+    <!-- Main 3D Tilt Card Container -->
+    <main class="tilt-card-wrapper w-full max-w-lg my-auto">
+        <div id="main-card" class="glass-card p-6 sm:p-8 w-full transition-all duration-500">
+            
+            <!-- Interactive Chibi Pink Pig Mascot -->
+            <div class="flex flex-col items-center mb-3">
+                <div id="mascot-container" class="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center animate-float">
+                    <svg id="pig-svg" viewBox="0 0 220 210" class="w-full h-full drop-shadow-md overflow-visible">
+                        <!-- Ears -->
+                        <path d="M55 58 C35 30, 68 18, 82 44 Z" fill="#ff9ebb" stroke="#ff6b98" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M58 53 C46 36, 66 28, 76 44 Z" fill="#ffc6d9"/>
+                        <path d="M165 58 C185 30, 152 18, 138 44 Z" fill="#ff9ebb" stroke="#ff6b98" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M162 53 C174 36, 154 28, 144 44 Z" fill="#ffc6d9"/>
+
+                        <!-- Chubby Body -->
+                        <ellipse cx="110" cy="148" rx="52" ry="42" fill="#ffb3cb" stroke="#ff6b98" stroke-width="3"/>
+                        <!-- Belly -->
+                        <ellipse cx="110" cy="152" rx="34" ry="26" fill="#ffd9e6"/>
+
+                        <!-- Little Feet -->
+                        <ellipse cx="82" cy="186" rx="14" ry="9" fill="#ff85ab" stroke="#ff6b98" stroke-width="2.5"/>
+                        <ellipse cx="138" cy="186" rx="14" ry="9" fill="#ff85ab" stroke="#ff6b98" stroke-width="2.5"/>
+
+                        <!-- Big Chibi Head -->
+                        <ellipse cx="110" cy="88" rx="64" ry="54" fill="#ffb3cb" stroke="#ff6b98" stroke-width="3"/>
+
+                        <!-- Blush Cheeks -->
+                        <ellipse cx="66" cy="100" rx="12" ry="7" fill="#ff5c8d" opacity="0.45"/>
+                        <ellipse cx="154" cy="100" rx="12" ry="7" fill="#ff5c8d" opacity="0.45"/>
+
+                        <!-- Pig Snout -->
+                        <ellipse cx="110" cy="98" rx="22" ry="15" fill="#ff85ab" stroke="#ff6b98" stroke-width="2.5"/>
+                        <ellipse cx="102" cy="98" rx="4" ry="6" fill="#c9184a"/>
+                        <ellipse cx="118" cy="98" rx="4" ry="6" fill="#c9184a"/>
+
+                        <!-- EXPRESSION 1: SAD / TEARY (Default Step 1 & 2) -->
+                        <g id="expr-sad">
+                            <!-- Sad Eyebrows -->
+                            <path d="M68 68 Q78 62 88 69" fill="none" stroke="#80203e" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M152 68 Q142 62 132 69" fill="none" stroke="#80203e" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Teary Eyes -->
+                            <circle cx="78" cy="80" r="8" fill="#4a1525"/>
+                            <circle cx="75" cy="77" r="3" fill="#ffffff"/>
+                            <circle cx="81" cy="82" r="1.5" fill="#ffffff"/>
+
+                            <circle cx="142" cy="80" r="8" fill="#4a1525"/>
+                            <circle cx="139" cy="77" r="3" fill="#ffffff"/>
+                            <circle cx="145" cy="82" r="1.5" fill="#ffffff"/>
+
+                            <!-- Wavy Sad Mouth -->
+                            <path d="M98 121 Q104 116 110 121 Q116 126 122 121" fill="none" stroke="#80203e" stroke-width="3" stroke-linecap="round"/>
+
+                            <!-- Animated Tears -->
+                            <path class="pig-tear" d="M68 86 C64 93, 64 98, 68 98 C72 98, 72 93, 68 86 Z" fill="#60c5ff"/>
+                            <path class="pig-tear" style="animation-delay: 0.7s;" d="M152 86 C148 93, 148 98, 152 98 C156 98, 156 93, 152 86 Z" fill="#60c5ff"/>
+                        </g>
+
+                        <!-- EXPRESSION 2: PANIC / SWEATING (Hovering "No" button) -->
+                        <g id="expr-panic" class="hidden">
+                            <!-- Panicked Eyebrows -->
+                            <path d="M66 64 L88 71" fill="none" stroke="#80203e" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M154 64 L132 71" fill="none" stroke="#80203e" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Wide Shocked Eyes -->
+                            <circle cx="78" cy="80" r="10" fill="#ffffff" stroke="#4a1525" stroke-width="2.5"/>
+                            <circle cx="78" cy="80" r="4" fill="#4a1525"/>
+                            <circle cx="142" cy="80" r="10" fill="#ffffff" stroke="#4a1525" stroke-width="2.5"/>
+                            <circle cx="142" cy="80" r="4" fill="#4a1525"/>
+                            <!-- Screaming O Mouth -->
+                            <ellipse cx="110" cy="122" rx="9" ry="7" fill="#ff4d85" stroke="#80203e" stroke-width="2.5"/>
+                            <!-- Sweat Drops -->
+                            <path class="pig-sweat" d="M164 56 C160 64, 160 70, 164 70 C168 70, 168 64, 164 56 Z" fill="#60c5ff"/>
+                            <path class="pig-sweat" style="animation-delay: 0.45s;" d="M52 62 C48 70, 48 76, 52 76 C56 76, 56 70, 52 62 Z" fill="#60c5ff"/>
+                        </g>
+
+                        <!-- EXPRESSION 3: HAPPY / HEART EYES (Step 3 Forgiven!) -->
+                        <g id="expr-happy" class="hidden">
+                            <!-- Happy Eyebrows -->
+                            <path d="M67 65 Q78 58 89 65" fill="none" stroke="#80203e" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M131 65 Q142 58 153 65" fill="none" stroke="#80203e" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Heart Eyes -->
+                            <g class="pig-heart-eye" style="transform-origin: 78px 80px;">
+                                <path d="M78 88 C78 88 66 80 66 73 C66 68 72 66 78 72 C84 66 90 68 90 73 C90 80 78 88 78 88 Z" fill="#ff1e56"/>
+                            </g>
+                            <g class="pig-heart-eye" style="transform-origin: 142px 80px;">
+                                <path d="M142 88 C142 88 130 80 130 73 C130 68 136 66 142 72 C148 66 154 68 154 73 C154 80 142 88 142 88 Z" fill="#ff1e56"/>
+                            </g>
+                            <!-- Big Happy Smile -->
+                            <path d="M96 118 Q110 133 124 118 Z" fill="#ff4d85" stroke="#80203e" stroke-width="2.5" stroke-linejoin="round"/>
+                        </g>
+
+                        <!-- Cute Sign Held by Pig (Visible in Step 1 & 2) -->
+                        <g id="pig-sign">
+                            <!-- Little Arms holding sign -->
+                            <ellipse cx="64" cy="148" rx="12" ry="9" fill="#ff9ebb" stroke="#ff6b98" stroke-width="2.5"/>
+                            <ellipse cx="156" cy="148" rx="12" ry="9" fill="#ff9ebb" stroke="#ff6b98" stroke-width="2.5"/>
+                            <!-- Wooden/Pink Signboard -->
+                            <rect x="52" y="136" width="116" height="34" rx="10" fill="#ffffff" stroke="#ff4d85" stroke-width="3"/>
+                            <text id="pig-sign-text" x="110" y="158" text-anchor="middle" font-family="Quicksand, sans-serif" font-weight="700" font-size="14" fill="#ff3b77">Xin lỗi mà... 🥺</text>
+                        </g>
+
+                        <!-- Cheering Arms (Visible in Step 3) -->
+                        <g id="pig-arms-happy" class="hidden">
+                            <path d="M62 135 Q40 112 52 102 Q62 96 72 122" fill="#ff9ebb" stroke="#ff6b98" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M158 135 Q180 112 168 102 Q158 96 148 122" fill="#ff9ebb" stroke="#ff6b98" stroke-width="3" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- ==================== STEP 1: SECRET ENVELOPE ==================== -->
+            <section id="step-1" class="text-center transition-all duration-500">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-pink-100 text-pink-600 text-xs font-bold tracking-wider uppercase mb-2 border border-pink-200">
+                    💌 Tín hiệu giải trình khẩn cấp
+                </span>
+                <h1 class="font-cursive text-3xl sm:text-4xl text-pink-600 mb-2 drop-shadow-sm">
+                    Gửi <span class="recipient-name">bạn nhỏ đang dỗi</span> ✨
+                </h1>
+                <p class="text-sm sm:text-base text-pink-900/80 font-medium mb-6">
+                    Nghe đồn <span class="recipient-name font-bold text-pink-600">bạn nhỏ đang dỗi</span> hơi cọc với tui hả? Cho tui xin 1 phút giải trình nhẹ nha...
+                </p>
+
+                <!-- 3D Interactive Envelope -->
+                <div id="envelope-btn" class="envelope-container mb-6" role="button" tabindex="0" aria-label="Mở phong thư">
+                    <div class="envelope-flap"></div>
+                    <div class="letter-preview">
+                        <span class="text-2xl mb-1">🥺</span>
+                        <p class="font-cursive text-pink-600 text-lg leading-tight">Xin lỗi bạn nhỏ!</p>
+                        <p class="text-[11px] text-pink-400 font-semibold mt-1">Đang mở tâm thư...</p>
+                    </div>
+                    <div class="envelope-body">
+                        <div class="envelope-right-fold"></div>
+                    </div>
+                    <div class="wax-seal animate-pulse">
+                        <span class="text-white text-xl drop-shadow">💌</span>
+                    </div>
+                </div>
+
+                <p class="text-xs font-bold text-pink-500 animate-bounce">
+                    👆 Chạm vào dấu sáp để xem lời giải trình nha!
+                </p>
+            </section>
+
+            <!-- ==================== STEP 2: APOLOGY & 2-BUTTON GAME ==================== -->
+            <section id="step-2" class="hidden text-center transition-all duration-500">
+                <h2 class="font-cursive text-2xl sm:text-3xl text-pink-600 mb-3">
+                    Gửi <span class="recipient-name">bạn nhỏ</span> dễ thương 🌷
+                </h2>
+
+                <!-- Typewriter Letter Box -->
+                <div class="bg-white/80 rounded-2xl p-4 sm:p-5 border border-pink-200 shadow-inner text-left mb-6 min-h-[135px] flex items-center">
+                    <p id="typewriter-text" class="text-sm sm:text-base leading-relaxed font-semibold text-pink-950 typing-cursor"></p>
+                </div>
+
+                <!-- Interactive Buttons Area -->
+                <div id="buttons-arena" class="relative flex flex-col sm:flex-row items-center justify-center gap-4 min-h-[110px] pt-2">
+                    <!-- Forgive Button (Grows & Glows) -->
+                    <button id="btn-forgive" class="z-20 px-7 py-3.5 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-pink-500 text-white font-bold text-base sm:text-lg shadow-lg animate-pulse-glow hover:brightness-110 active:scale-95 transition-all duration-300 cursor-pointer">
+                        Hết giận rồi 🌸
+                    </button>
+
+                    <!-- Runaway Reject Button -->
+                    <button id="btn-reject" class="z-30 px-5 py-3 rounded-full bg-white/90 hover:bg-white text-pink-600 border-2 border-pink-300 font-bold text-sm sm:text-base shadow-md transition-all duration-200 cursor-pointer whitespace-nowrap">
+                        Vẫn còn cọc 😤
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 3: CELEBRATION & GACHA VOUCHERS ==================== -->
+            <section id="step-3" class="hidden text-center transition-all duration-500">
+                <div class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold shadow-md mb-2 animate-bounce">
+                    <span>🎉</span> HẠ HỎA THÀNH CÔNG RỒI NHA! <span>🎉</span>
+                </div>
+                <h2 class="font-cursive text-3xl sm:text-4xl text-pink-600 mb-1">
+                    Cảm ơn <span class="recipient-name">bạn nhỏ</span> đã bỏ qua!
+                </h2>
+                <p class="text-xs sm:text-sm text-pink-900/80 font-semibold mb-4">
+                    Chọn ngay 1 thẻ đặc quyền bên dưới để tui bù đắp cho nè 👇
+                </p>
+
+                <!-- 4 Flip Voucher Cards Grid -->
+                <div id="voucher-grid" class="grid grid-cols-2 gap-3 mb-5">
+                    <!-- Cards injected via JS -->
+                </div>
+
+                <!-- Official Forgiveness Certificate / Action Footer -->
+                <div id="certificate-box" class="hidden bg-white/90 border-2 border-pink-400 rounded-2xl p-3.5 mb-4 shadow-md animate-fade-in">
+                    <p class="text-xs font-bold uppercase tracking-wider text-pink-500 mb-1">📜 Phiếu Xác Nhận Chuộc Lỗi</p>
+                    <p id="selected-voucher-summary" class="text-sm font-bold text-pink-900 mb-2"></p>
+                    <p class="text-[11px] text-pink-600 font-medium">Chụp màn hình gửi ngay cho tui để chốt kèo liền tay nha! 📸✨</p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <button id="btn-fireworks-more" class="px-4 py-2.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-600 font-bold text-xs sm:text-sm border border-pink-300 transition active:scale-95">
+                        🎆 Bắn thêm pháo hoa
+                    </button>
+                    <button id="btn-copy-proof" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-xs sm:text-sm shadow-md hover:brightness-110 transition active:scale-95">
+                        💌 Copy tin nhắn chốt kèo
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Custom Toast Notification (Replaces alert) -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] px-5 py-3 rounded-full bg-pink-600/95 text-white font-bold text-sm shadow-xl backdrop-blur-md transition-all duration-300 opacity-0 -translate-y-10 pointer-events-none flex items-center gap-2 whitespace-nowrap">
+        <span id="toast-icon">💖</span>
+        <span id="toast-msg">Thông báo</span>
+    </div>
+
+    <!-- Customization Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-[90] bg-pink-950/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-pink-200 relative">
+            <button id="close-settings-btn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-pink-100 text-pink-600 font-bold flex items-center justify-center hover:bg-pink-200">✕</button>
+            <h3 class="font-cursive text-2xl text-pink-600 mb-1">Tùy chỉnh lời nhắn 🎀</h3>
+            <p class="text-xs text-pink-800/70 mb-4">Nhập tên bạn ấy và lời xin lỗi tự nhiên để tạo link gửi tặng nhé!</p>
+
+            <div class="space-y-3 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-pink-700 mb-1">Tên / Biệt danh người nhận:</label>
+                    <input id="input-name" type="text" placeholder="Ví dụ: Bạn nhỏ, Cậu, Đằng ấy, Tên riêng..." class="w-full px-3.5 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-pink-500 text-sm font-semibold text-pink-950 bg-pink-50/50">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-pink-700 mb-1">Lời xin lỗi hóm hỉnh:</label>
+                    <textarea id="input-msg" rows="3" placeholder="Nhập lời nhắn của bạn..." class="w-full px-3.5 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-pink-500 text-sm font-medium text-pink-950 bg-pink-50/50"></textarea>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-col sm:flex-row gap-2">
+                <button id="save-apply-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-bold text-sm shadow-md transition">
+                    ✨ Áp dụng ngay
+                </button>
+                <button id="copy-share-link-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-600 font-bold text-sm border border-pink-300 transition">
+                    🔗 Copy link gửi bạn ấy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. STATE & PERSONALIZATION (URL PARAMS + LOCAL STORAGE)
+         * ============================================================================
+         */
+        const DEFAULT_NAME = "bạn nhỏ";
+        const DEFAULT_MESSAGE = "Hôm nay tui hơi ngáo nên làm bạn không vui rồi. Không có cố ý làm bạn bực đâu, tại tui vụng về xíu thôi. Đừng giận tui nữa nha, giận lâu là mau già mà tui thì lại thấy áy náy lắm luôn á... 🥺✨";
+
+        const VOUCHERS = [
+            {
+                id: 1,
+                icon: "🧋",
+                title: "1 chầu trà sữa full topping",
+                tag: "Ngọt ngào hạ hỏa"
+            },
+            {
+                id: 2,
+                icon: "🍜",
+                title: "1 buổi đi ăn món bạn thích (tui khao)",
+                tag: "Ăn ngon hết cọc"
+            },
+            {
+                id: 3,
+                icon: "🛎️",
+                title: "1 thẻ sai vặt miễn phí trong 1 ngày",
+                tag: "Gọi là có mặt"
+            },
+            {
+                id: 4,
+                icon: "🌟",
+                title: "1 lời hứa bớt ngáo & ngoan hơn",
+                tag: "Uy tín 100%"
+            }
+        ];
+
+        const REJECT_TAUNTS = [
+            "Khoan đã, bình tĩnh nào! 🙈",
+            "Cho cơ hội chuộc lỗi đi mà! 🥺",
+            "Nút này bị lỗi rồi, bấm nút kia đi! 🔧",
+            "Đừng cọc nữa, sắp hết pin rồi... 🪫",
+            "Bấm nhầm rồi nè, nút hồng bên cạnh cơ 👉",
+            "Tui biết lỗi thật rồi mà 😭"
+        ];
+
+        let state = {
+            name: DEFAULT_NAME,
+            message: DEFAULT_MESSAGE,
+            step: 1,
+            soundEnabled: true,
+            rejectCount: 0,
+            forgiveScale: 1,
+            selectedVoucher: null,
+            typingTimer: null
+        };
+
+        // Load from URL parameters (?name=...&msg=...)
+        function initPersonalization() {
+            const params = new URLSearchParams(window.location.search);
+            const urlName = params.get('name');
+            const urlMsg = params.get('msg');
+
+            if (urlName && urlName.trim() !== "") {
+                state.name = urlName.trim();
+            }
+            if (urlMsg && urlMsg.trim() !== "") {
+                state.message = urlMsg.trim();
+            }
+
+            updateRecipientUI();
+        }
+
+        function updateRecipientUI() {
+            document.querySelectorAll('.recipient-name').forEach(el => {
+                el.textContent = state.name;
+            });
+            document.title = `Gửi ${state.name} Đang Dỗi ✨`;
+            document.getElementById('input-name').value = state.name;
+            document.getElementById('input-msg').value = state.message;
+        }
+
+        /**
+         * ============================================================================
+         * 2. WEB AUDIO API SYNTHESIZER (NO EXTERNAL AUDIO FILES NEEDED)
+         * ============================================================================
+         */
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // Gentle magical "Ting-ting" chime when opening envelope
+        function playTingSound() {
+            if (!state.soundEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const notes = [880, 1174.66, 1318.51, 1760]; // A5, D6, E6, A6
+            notes.forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.09);
+
+                gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.09 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.09 + 0.65);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + idx * 0.09);
+                osc.stop(ctx.currentTime + idx * 0.09 + 0.7);
+            });
+        }
+
+        // Cute "Boing / Dodge" sound when reject button jumps away
+        function playDodgeSound() {
+            if (!state.soundEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(320, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(620, ctx.currentTime + 0.14);
+
+            gain.gain.setValueAtTime(0.14, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.17);
+        }
+
+        // Soft typewriter click
+        function playTypeTick() {
+            if (!state.soundEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600 + Math.random() * 200, ctx.currentTime);
+
+            gain.gain.setValueAtTime(0.025, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.03);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.035);
+        }
+
+        // Celebration Fanfare + Fireworks Pop
+        function playCelebrationSound() {
+            if (!state.soundEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const melody = [
+                { f: 523.25, t: 0, d: 0.15 },     // C5
+                { f: 659.25, t: 0.12, d: 0.15 },  // E5
+                { f: 783.99, t: 0.24, d: 0.15 },  // G5
+                { f: 1046.50, t: 0.36, d: 0.45 }, // C6
+                { f: 987.77, t: 0.52, d: 0.15 },  // B5
+                { f: 1046.50, t: 0.66, d: 0.6 }   // C6
+            ];
+
+            melody.forEach(note => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(note.f, ctx.currentTime + note.t);
+
+                gain.gain.setValueAtTime(0.001, ctx.currentTime + note.t);
+                gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + note.t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + note.t + note.d);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + note.t);
+                osc.stop(ctx.currentTime + note.t + note.d + 0.05);
+            });
+        }
+
+        // Card Flip Sound
+        function playCardFlipSound() {
+            if (!state.soundEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(480, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(960, ctx.currentTime + 0.18);
+
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.24);
+        }
+
+        document.getElementById('sound-toggle').addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            if (state.soundEnabled) playTingSound();
+            showToast(state.soundEnabled ? 'Đã bật âm thanh 🎵' : 'Đã tắt âm thanh 🔇');
+        });
+
+        /**
+         * ============================================================================
+         * 3. MULTI-LAYER CANVAS EFFECTS (PETALS, SPARKLES, MOUSE TRAIL, FIREWORKS)
+         * ============================================================================
+         */
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const petals = [];
+        const sparkles = [];
+        const trailParticles = [];
+        const fireworks = [];
+
+        // Initialize Sakura Petals & Ambient Sparkles
+        function initAmbientParticles() {
+            const petalCount = Math.min(28, Math.floor(width / 35));
+            for (let i = 0; i < petalCount; i++) {
+                petals.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: 7 + Math.random() * 8,
+                    speedY: 0.7 + Math.random() * 1.1,
+                    speedX: -0.5 + Math.random() * 1.0,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.03,
+                    opacity: 0.45 + Math.random() * 0.45
+                });
+            }
+
+            const sparkleCount = Math.min(35, Math.floor(width / 28));
+            for (let i = 0; i < sparkleCount; i++) {
+                sparkles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: 1.5 + Math.random() * 2.5,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.03 + Math.random() * 0.04
+                });
+            }
+        }
+
+        function drawHeart(context, x, y, size, color, alpha = 1, rotation = 0) {
+            context.save();
+            context.translate(x, y);
+            context.rotate(rotation);
+            context.globalAlpha = Math.max(0, alpha);
+            context.fillStyle = color;
+            context.beginPath();
+            const topCurveHeight = size * 0.3;
+            context.moveTo(0, topCurveHeight);
+            context.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            context.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.4, 0, size);
+            context.bezierCurveTo(0, (size + topCurveHeight) / 1.4, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            context.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            context.closePath();
+            context.fill();
+            context.restore();
+        }
+
+        function drawPetal(context, p) {
+            context.save();
+            context.translate(p.x, p.y);
+            context.rotate(p.angle);
+            context.globalAlpha = p.opacity;
+            context.fillStyle = '#ffb3cb';
+            context.beginPath();
+            context.moveTo(0, 0);
+            context.bezierCurveTo(p.size * 0.5, -p.size * 0.5, p.size, 0, 0, p.size);
+            context.bezierCurveTo(-p.size, 0, -p.size * 0.5, -p.size * 0.5, 0, 0);
+            context.fill();
+            context.restore();
+        }
+
+        // Mouse & Touch Trail Hearts
+        let lastTrailTime = 0;
+        function spawnTrail(x, y) {
+            const now = Date.now();
+            if (now - lastTrailTime < 28) return;
+            lastTrailTime = now;
+
+            const colors = ['#ff4d85', '#ff85ab', '#ff1e56', '#ffc6d9', '#d946ef'];
+            trailParticles.push({
+                x: x + (Math.random() - 0.5) * 10,
+                y: y + (Math.random() - 0.5) * 10,
+                vx: (Math.random() - 0.5) * 1.4,
+                vy: -1.2 - Math.random() * 1.4,
+                size: 8 + Math.random() * 8,
+                alpha: 1,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rotation: (Math.random() - 0.5) * 0.5
+            });
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            spawnTrail(e.clientX, e.clientY);
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches && e.touches.length > 0) {
+                spawnTrail(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        // Fireworks & Confetti Burst (Step 3)
+        function launchHeartFireworks(originX, originY) {
+            const colors = ['#ff1e56', '#ff4d85', '#ff85ab', '#ffd166', '#ff9ebb', '#f72585', '#ffffff'];
+            const count = 48;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                const velocity = 2.5 + Math.random() * 6.5;
+                fireworks.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * velocity,
+                    vy: Math.sin(angle) * velocity - 1.5,
+                    gravity: 0.09,
+                    drag: 0.97,
+                    size: 8 + Math.random() * 9,
+                    alpha: 1,
+                    decay: 0.012 + Math.random() * 0.01,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    isHeart: Math.random() > 0.3,
+                    rotation: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.15
+                });
+            }
+        }
+
+        function triggerCelebrationFireworks() {
+            launchHeartFireworks(width * 0.5, height * 0.42);
+            setTimeout(() => launchHeartFireworks(width * 0.25, height * 0.35), 280);
+            setTimeout(() => launchHeartFireworks(width * 0.75, height * 0.35), 520);
+            setTimeout(() => launchHeartFireworks(width * 0.5, height * 0.28), 850);
+        }
+
+        // Main Animation Loop
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. Ambient Sparkles
+            sparkles.forEach(s => {
+                s.phase += s.speed;
+                const alpha = 0.2 + ((Math.sin(s.phase) + 1) / 2) * 0.75;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 2. Falling Sakura Petals
+            petals.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX + Math.sin(p.angle) * 0.4;
+                p.angle += p.spin;
+
+                if (p.y > height + 20) {
+                    p.y = -20;
+                    p.x = Math.random() * width;
+                }
+                if (p.x > width + 20) p.x = -20;
+                if (p.x < -20) p.x = width + 20;
+
+                drawPetal(ctx, p);
+            });
+
+            // 3. Mouse/Touch Trail Floating Hearts
+            for (let i = trailParticles.length - 1; i >= 0; i--) {
+                const tp = trailParticles[i];
+                tp.x += tp.vx;
+                tp.y += tp.vy;
+                tp.alpha -= 0.022;
+                if (tp.alpha <= 0) {
+                    trailParticles.splice(i, 1);
+                } else {
+                    drawHeart(ctx, tp.x, tp.y, tp.size, tp.color, tp.alpha, tp.rotation);
+                }
+            }
+
+            // 4. Fireworks & Confetti
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const fw = fireworks[i];
+                fw.vx *= fw.drag;
+                fw.vy *= fw.drag;
+                fw.vy += fw.gravity;
+                fw.x += fw.vx;
+                fw.y += fw.vy;
+                fw.alpha -= fw.decay;
+                fw.rotation += fw.spin;
+
+                if (fw.alpha <= 0) {
+                    fireworks.splice(i, 1);
+                } else if (fw.isHeart) {
+                    drawHeart(ctx, fw.x, fw.y, fw.size, fw.color, fw.alpha, fw.rotation);
+                } else {
+                    ctx.save();
+                    ctx.translate(fw.x, fw.y);
+                    ctx.rotate(fw.rotation);
+                    ctx.globalAlpha = fw.alpha;
+                    ctx.fillStyle = fw.color;
+                    ctx.fillRect(-fw.size / 2, -fw.size / 4, fw.size, fw.size / 2);
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        /**
+         * ============================================================================
+         * 4. 3D TILT GLASS CARD EFFECT (MOUSE & TOUCH)
+         * ============================================================================
+         */
+        const mainCard = document.getElementById('main-card');
+
+        function handleCardTilt(clientX, clientY) {
+            const rect = mainCard.getBoundingClientRect();
+            const cardCenterX = rect.left + rect.width / 2;
+            const cardCenterY = rect.top + rect.height / 2;
+            const deltaX = (clientX - cardCenterX) / (rect.width / 2);
+            const deltaY = (clientY - cardCenterY) / (rect.height / 2);
+
+            const maxTilt = 7; // Subtle, smooth 3D tilt
+            const rotateY = Math.max(-maxTilt, Math.min(maxTilt, deltaX * maxTilt));
+            const rotateX = Math.max(-maxTilt, Math.min(maxTilt, -deltaY * maxTilt));
+
+            mainCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        }
+
+        function resetCardTilt() {
+            mainCard.style.transform = `rotateX(0deg) rotateY(0deg)`;
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            handleCardTilt(e.clientX, e.clientY);
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', resetCardTilt);
+
+        mainCard.addEventListener('touchmove', (e) => {
+            if (e.touches && e.touches.length > 0) {
+                handleCardTilt(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        mainCard.addEventListener('touchend', resetCardTilt);
+
+        /**
+         * ============================================================================
+         * 5. MASCOT EXPRESSION CONTROLLER
+         * ============================================================================
+         */
+        function setPigExpression(mode) {
+            const sad = document.getElementById('expr-sad');
+            const panic = document.getElementById('expr-panic');
+            const happy = document.getElementById('expr-happy');
+            const sign = document.getElementById('pig-sign');
+            const happyArms = document.getElementById('pig-arms-happy');
+            const mascotContainer = document.getElementById('mascot-container');
+
+            sad.classList.add('hidden');
+            panic.classList.add('hidden');
+            happy.classList.add('hidden');
+
+            if (mode === 'sad') {
+                sad.classList.remove('hidden');
+                sign.classList.remove('hidden');
+                happyArms.classList.add('hidden');
+                mascotContainer.classList.remove('pig-jump');
+            } else if (mode === 'panic') {
+                panic.classList.remove('hidden');
+                sign.classList.remove('hidden');
+                happyArms.classList.add('hidden');
+                document.getElementById('pig-sign-text').textContent = "Đừng bấm mà!! 💦";
+            } else if (mode === 'happy') {
+                happy.classList.remove('hidden');
+                sign.classList.add('hidden');
+                happyArms.classList.remove('hidden');
+                mascotContainer.classList.add('pig-jump');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. 3-STEP INTERACTIVE SCENARIO LOGIC
+         * ============================================================================
+         */
+        const step1El = document.getElementById('step-1');
+        const step2El = document.getElementById('step-2');
+        const step3El = document.getElementById('step-3');
+        const envelopeBtn = document.getElementById('envelope-btn');
+
+        // STEP 1 -> STEP 2: Open Envelope
+        function openEnvelope() {
+            if (envelopeBtn.classList.contains('open')) return;
+            envelopeBtn.classList.add('open');
+            playTingSound();
+            launchHeartFireworks(window.innerWidth / 2, window.innerHeight / 2);
+
+            setTimeout(() => {
+                step1El.classList.add('hidden');
+                step2El.classList.remove('hidden');
+                state.step = 2;
+                startTypewriter(state.message);
+            }, 1150);
+        }
+
+        envelopeBtn.addEventListener('click', openEnvelope);
+        envelopeBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') openEnvelope();
+        });
+
+        // Typewriter Effect for Apology Message
+        function startTypewriter(text) {
+            const target = document.getElementById('typewriter-text');
+            target.textContent = '';
+            target.classList.add('typing-cursor');
+            if (state.typingTimer) clearInterval(state.typingTimer);
+
+            let index = 0;
+            state.typingTimer = setInterval(() => {
+                if (index < text.length) {
+                    target.textContent += text.charAt(index);
+                    if (index % 3 === 0) playTypeTick();
+                    index++;
+                } else {
+                    clearInterval(state.typingTimer);
+                    target.classList.remove('typing-cursor');
+                }
+            }, 36);
+        }
+
+        // STEP 2: Runaway Reject Button & Growing Forgive Button
+        const btnReject = document.getElementById('btn-reject');
+        const btnForgive = document.getElementById('btn-forgive');
+
+        function dodgeRejectButton(e) {
+            if (e) e.preventDefault();
+            playDodgeSound();
+            setPigExpression('panic');
+
+            // Update taunt text
+            const taunt = REJECT_TAUNTS[state.rejectCount % REJECT_TAUNTS.length];
+            btnReject.textContent = taunt;
+            state.rejectCount++;
+
+            // Grow & wiggle Forgive Button
+            state.forgiveScale = Math.min(1.65, 1 + state.rejectCount * 0.11);
+            btnForgive.style.transform = `scale(${state.forgiveScale})`;
+            btnForgive.classList.add('animate-wiggle');
+
+            // Calculate safe random position inside viewport
+            btnReject.style.position = 'fixed';
+            const btnRect = btnReject.getBoundingClientRect();
+            const padding = 20;
+            const maxX = Math.max(padding, window.innerWidth - btnRect.width - padding);
+            const maxY = Math.max(padding, window.innerHeight - btnRect.height - padding);
+
+            let randX = padding + Math.random() * (maxX - padding);
+            let randY = padding + Math.random() * (maxY - padding);
+
+            // Ensure it doesn't land directly on top of the Forgive button
+            const forgiveRect = btnForgive.getBoundingClientRect();
+            if (
+                Math.abs(randX - forgiveRect.left) < 120 &&
+                Math.abs(randY - forgiveRect.top) < 80
+            ) {
+                randY = forgiveRect.top > window.innerHeight / 2 ? padding + 30 : maxY - 30;
+            }
+
+            btnReject.style.left = `${randX}px`;
+            btnReject.style.top = `${randY}px`;
+        }
+
+        btnReject.addEventListener('mouseenter', dodgeRejectButton);
+        btnReject.addEventListener('touchstart', dodgeRejectButton, { passive: false });
+        btnReject.addEventListener('click', dodgeRejectButton);
+
+        // STEP 2 -> STEP 3: Forgiven!
+        btnForgive.addEventListener('click', () => {
+            playCelebrationSound();
+            setPigExpression('happy');
+            btnReject.classList.add('hidden');
+            step2El.classList.add('hidden');
+            step3El.classList.remove('hidden');
+            state.step = 3;
+
+            renderVouchers();
+            triggerCelebrationFireworks();
+        });
+
+        // STEP 3: Render 4 Flip Gacha Voucher Cards
+        function renderVouchers() {
+            const grid = document.getElementById('voucher-grid');
+            grid.innerHTML = '';
+
+            VOUCHERS.forEach((v, idx) => {
+                const card = document.createElement('div');
+                card.className = 'voucher-card';
+                card.innerHTML = `
+                    <div class="voucher-inner">
+                        <div class="voucher-front">
+                            <span class="text-3xl mb-1 drop-shadow">🎁</span>
+                            <span class="font-bold text-sm">Hộp Quà #${idx + 1}</span>
+                            <span class="text-[11px] opacity-90 mt-0.5">Chạm để mở!</span>
+                        </div>
+                        <div class="voucher-back">
+                            <span class="text-2xl mb-1">${v.icon}</span>
+                            <p class="text-[11px] sm:text-xs font-bold leading-snug text-pink-900">${v.title}</p>
+                            <span class="mt-1.5 px-2 py-0.5 rounded-full bg-pink-100 text-pink-600 text-[10px] font-bold">${v.tag}</span>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => {
+                    playCardFlipSound();
+                    card.classList.add('flipped');
+
+                    // Mark as active selected voucher
+                    document.querySelectorAll('.voucher-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    state.selectedVoucher = v;
+
+                    const certBox = document.getElementById('certificate-box');
+                    const summaryEl = document.getElementById('selected-voucher-summary');
+                    certBox.classList.remove('hidden');
+                    summaryEl.textContent = `${state.name} đã chọn: "${v.title}"`;
+
+                    const rect = card.getBoundingClientRect();
+                    launchHeartFireworks(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        document.getElementById('btn-fireworks-more').addEventListener('click', () => {
+            playCelebrationSound();
+            triggerCelebrationFireworks();
+        });
+
+        document.getElementById('btn-copy-proof').addEventListener('click', () => {
+            const rewardText = state.selectedVoucher
+                ? ` và chọn đặc quyền "${state.selectedVoucher.title}"`
+                : '';
+            const proofMessage = `🌸 ${state.name} chính thức hết cọc rồi nha${rewardText}! Mau mau thực hiện lời hứa đi đó ✨`;
+            copyTextToClipboard(proofMessage, 'Đã copy tin nhắn xác nhận hết giận! 💌');
+        });
+
+        /**
+         * ============================================================================
+         * 7. CUSTOMIZATION MODAL & CLIPBOARD HELPER
+         * ============================================================================
+         */
+        const settingsModal = document.getElementById('settings-modal');
+        const openSettingsBtn = document.getElementById('open-settings-btn');
+        const closeSettingsBtn = document.getElementById('close-settings-btn');
+
+        openSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        });
+
+        closeSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) {
+                settingsModal.classList.add('hidden');
+                settingsModal.classList.remove('flex');
+            }
+        });
+
+        document.getElementById('save-apply-btn').addEventListener('click', () => {
+            const newName = document.getElementById('input-name').value.trim();
+            const newMsg = document.getElementById('input-msg').value.trim();
+
+            state.name = newName || DEFAULT_NAME;
+            state.message = newMsg || DEFAULT_MESSAGE;
+            updateRecipientUI();
+
+            if (state.step === 2) {
+                startTypewriter(state.message);
+            }
+
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+            showToast('Đã cập nhật tên & lời nhắn! ✨');
+        });
+
+        document.getElementById('copy-share-link-btn').addEventListener('click', () => {
+            const newName = document.getElementById('input-name').value.trim() || DEFAULT_NAME;
+            const newMsg = document.getElementById('input-msg').value.trim();
+
+            const url = new URL(window.location.href.split('?')[0]);
+            url.searchParams.set('name', newName);
+            if (newMsg && newMsg !== DEFAULT_MESSAGE) {
+                url.searchParams.set('msg', newMsg);
+            }
+
+            copyTextToClipboard(url.toString(), 'Đã copy link cá nhân hóa để gửi bạn ấy! 🔗✨');
+        });
+
+        function copyTextToClipboard(text, successMsg) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('Không thể copy tự động, hãy bôi đen copy nhé!');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-10');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-10');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        /**
+         * ============================================================================
+         * 8. INITIALIZATION ON WINDOW LOAD
+         * ============================================================================
+         */
+        window.onload = function () {
+            initPersonalization();
+            initAmbientParticles();
+            animateCanvas();
+        };
+    </script>
+</body>
+</html>
